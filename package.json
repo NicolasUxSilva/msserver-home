@@ -13,6 +13,7 @@
     "test:e2e": "playwright test",
     "test:unit": "vitest run",
     "test:nginx": "node scripts/testar-nginx.mjs",
+    "test:plugin": "node scripts/testar-plugin-site-novo.mjs",
     "sync": "node scripts/sync-content.mjs",
     "sync:reviews": "node --env-file-if-exists=.env scripts/sync-google-reviews.mjs",
     "sync:catalog": "node scripts/sync-catalog.mjs",
@@ -20,6 +21,7 @@
     "sync:blog": "node scripts/sync-blog.mjs",
     "sync:servidores-fisicos": "node scripts/sync-servidores-fisicos.mjs",
     "build:suporte": "node scripts/package-suporte.mjs",
+    "build:site-novo": "node scripts/package-site-novo.mjs",
     "sync:all": "npm run sync && npm run sync:catalog && npm run sync:blog && npm run sync:servidores-fisicos && npm run sync:reviews --if-present",
     "validate:data": "node scripts/validate-data.mjs",
     "release": "npm run sync:all && node scripts/validate-data.mjs --online && npm run build && npm run test:unit && npm run test:e2e && npm run build:suporte"

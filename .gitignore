@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-plugins/
+dist-wp/
 .astro/
 .env
 .env.*

@@ -84,6 +84,11 @@ Esse comportamento é esperado.
 
 ## 5. Publicação (somente com autorização)
 
+Há dois caminhos; use um deles:
+- **pelo servidor (nginx):** os passos abaixo;
+- **pelo WordPress, sem mexer no servidor:** o plugin `msserver-site-novo`, com prévia, publicação e volta ao site original no painel (`docs/PLUGIN-PUBLICACAO.md`).
+
+
 1. Faça um **backup**: a configuração atual do nginx, os arquivos do WordPress e o banco.
 2. Gere o build de produção:
 

@@ -25,6 +25,7 @@ O site foi reconstruído na identidade visual das landings aprovadas: [Servidore
 | [docs/TRACKING.md](docs/TRACKING.md) | Eventos GA4, consentimento e mapeamento no GTM e no Google Ads |
 | [docs/PRIVACIDADE.md](docs/PRIVACIDADE.md) | Política de privacidade (estrutura) e consentimento de cookies |
 | [docs/SUPORTE.md](docs/SUPORTE.md) | Plugin do suporte (Awesome Support) na identidade nova |
+| [docs/PLUGIN-PUBLICACAO.md](docs/PLUGIN-PUBLICACAO.md) | Publicar pelo WordPress, sem mexer no servidor: plugin com prévia, publicação e volta ao site original |
 | [docs/LANDINGS.md](docs/LANDINGS.md) | Landings de Servidores Físicos e Soluções Cloud integradas ao site: origem, adaptação, comparação visual e como atualizar |
 | [docs/PRESERVACAO.md](docs/PRESERVACAO.md) | O que foi preservado de cada página e as correções feitas |
 | [docs/SISTEMA-VISUAL.md](docs/SISTEMA-VISUAL.md) | Sistema visual: tokens, componentes e padrões |
@@ -47,6 +48,8 @@ O site foi reconstruído na identidade visual das landings aprovadas: [Servidore
 | `npm run test:e2e` | Suíte Playwright, em desktop e celular |
 | `npm run test:unit` | Testes de unidade das landings (vitest): simulador de Cloud, catálogo e mensagens |
 | `npm run test:nginx` | Testa o exemplo de nginx localmente (precisa do `nginx` instalado) |
+| `npm run build:site-novo` | Gera o plugin de publicação pelo WordPress → `dist-plugins/msserver-site-novo.zip` ([docs/PLUGIN-PUBLICACAO.md](docs/PLUGIN-PUBLICACAO.md)) |
+| `npm run test:plugin` | Testa o plugin com um WordPress simulado (precisa do `php`) |
 | `npm run build:suporte` | Gera o plugin do suporte → `dist-plugins/msserver-suporte.zip` |
 | `npm run release` | Tudo, em ordem: sincroniza, valida, gera, testa e empacota (`docs/DEPLOY.md`) |
 

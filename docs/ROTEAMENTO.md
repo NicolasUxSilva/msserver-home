@@ -2,6 +2,8 @@
 
 `msserver.com.br` continua sendo servido pelo WordPress (nginx, PHP). O site novo é um build estático (`dist/`). Na publicação, o servidor passa a entregar as páginas reconstruídas a partir do `dist/` e mantém o WordPress em todo o resto.
 
+**Alternativa sem mexer no servidor:** o plugin `msserver-site-novo` aplica estas mesmas regras dentro do WordPress, com prévia e volta ao site original pelo painel (`docs/PLUGIN-PUBLICACAO.md`). Use o nginx **ou** o plugin.
+
 **Nada disto foi aplicado.** O roteamento é aplicado pelo administrador do servidor, primeiro em homologação, com backup e plano de volta (seção 6).
 
 ## 1. A regra
