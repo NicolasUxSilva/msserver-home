@@ -1,6 +1,6 @@
 {
   "source": "https://msserver.com.br/wp-json/wc/store/v1/products",
-  "fetchedAt": "2026-10-26T16:48:32.905Z",
+  "fetchedAt": "2026-11-30T17:46:48.849Z",
   "currency": "BRL",
   "note": "Preços publicados no catálogo de msserver.com.br para o equipamento na variação de memória indicada. Valor 0 no WooCommerce é tratado como \"sob consulta\" (priceCents: null).",
   "models": [
