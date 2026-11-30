@@ -14,7 +14,7 @@ As variáveis estão modeladas em `.env.example`. As que começam com `PUBLIC_` 
 
 | Variável | Padrão | Uso |
 | --- | --- | --- |
-| `PUBLIC_TRACKING` | `false` | `true` inclui o aviso de cookies e as ferramentas de medição: GTM `GTM-KTDRRP3`, Google Ads `AW-715484072`, Meta Pixel, Clarity e RD Station. Cada ferramenta carrega só depois do consentimento da sua categoria. **Ligar somente no build de produção, com autorização** (`docs/TRACKING.md`, `docs/PRIVACIDADE.md`). |
+| `PUBLIC_TRACKING` | `false` | `true` inclui o aviso de cookies e as ferramentas de medição: GTM `GTM-KTDRRP3`, Google Ads `AW-715484072`, Meta Pixel, Clarity e RD Station. Cada ferramenta carrega só depois do consentimento da sua categoria. **Ligar somente no build de produção, com autorização** (`docs/TRACKING.md`, `docs/PRIVACIDADE.md`). No pacote do plugin de publicação (`npm run build:site-novo`), o padrão é **incluir**, a pedido da MSSERVER em 30/11/2026; `false` tira. |
 | `PUBLIC_LEADSTER` | ligado | `false` tira do build o agente de atendimento do Leadster ("Ana", `docs/PRESERVACAO.md`). Sem a variável, o agente vem em todas as páginas, como no WordPress. Os testes automáticos usam `false`. |
 | `PUBLIC_NOINDEX` | `false` | `true` aplica `noindex` em todas as páginas (inclusive as landings integradas) e no `robots.txt` (`Disallow: /`). **Use `true` em homologação e em previews.** |
 | `PUBLIC_STORE_API` | `/wp-json/wc/store/v1` | Store API do WooCommerce usada pelo carrinho, pela finalização e pelo botão "Orçamento" do produto. O caminho relativo é o correto em produção: a sessão do carrinho é o cookie do WordPress, no mesmo domínio. |

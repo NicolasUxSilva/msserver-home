@@ -64,7 +64,7 @@
 
 | Página | Dependência |
 | --- | --- |
-| Suporte: `/obter-suporte/`, `/enviar-chamado/`, `/meus-chamados/`, `/ticket/…` | Plugin `msserver-suporte` (pendência 5) |
+| Suporte: `/obter-suporte/`, `/enviar-chamado/`, `/meus-chamados/`, `/ticket/…` | Plugin `msserver-site-novo` (junto com a publicação) ou `msserver-suporte` (roteamento por nginx; pendência 5) |
 
 ### Continuam no WordPress, sem alteração
 

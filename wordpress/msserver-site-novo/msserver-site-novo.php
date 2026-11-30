@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       MSSERVER — Site novo
- * Description:       Publica o site novo da MSSERVER (home, catálogo, produtos, carrinho, finalização de orçamento, soluções, landings, blog, cases e demais páginas reconstruídas) dentro deste WordPress. Comece pela prévia, que só você ou quem receber o link de prévia vê; depois publique para todos. "Voltar ao site original" desfaz na hora. O conteúdo do WordPress não é alterado.
+ * Description:       Publica o site novo da MSSERVER (home, catálogo, produtos, carrinho, finalização de orçamento, soluções, landings, blog, cases e demais páginas reconstruídas) dentro deste WordPress, com as páginas de suporte na identidade nova. Comece pela prévia, que só você ou quem receber o link de prévia vê; depois publique para todos. "Voltar ao site original" desfaz na hora. O conteúdo do WordPress não é alterado.
  * Version:           1.0.0
  * Requires at least: 6.5
  * Requires PHP:      8.0
@@ -16,6 +16,8 @@
  *    regras do roteamento por nginx (docs/ROTEAMENTO.md). Todo o resto continua no WordPress:
  *    /wp-admin/, /wp-json/ (Store API do carrinho), formulários, login, conta, suporte, páginas que
  *    não foram reconstruídas e postagens publicadas depois do build.
+ *  - Suporte (Awesome Support): as páginas continuam no WordPress, mas, publicado o site novo (ou na
+ *    prévia), saem com o cabeçalho, o rodapé e o visual dele (includes/suporte.php).
  *  - Modos: "original" (padrão; ninguém vê o site novo, a não ser quem ativou a prévia) e "publicado"
  *    (todos veem). A prévia vale por navegador (cookie), pelo botão do painel ou pelo link de prévia.
  *  - Emergência: define( 'MSSERVER_SITE_NOVO_DESLIGADO', true ); no wp-config.php desliga tudo (o
@@ -37,6 +39,7 @@ define( 'MSSERVER_SN_COOKIE', 'msserver_site_novo_previa' );
 require_once __DIR__ . '/includes/estado.php';
 require_once __DIR__ . '/includes/roteador.php';
 require_once __DIR__ . '/includes/admin.php';
+require_once __DIR__ . '/includes/suporte.php';
 
 // O roteador roda assim que os plugins são carregados: antes do tema, do Elementor e de qualquer
 // redirecionamento do WordPress, para que as páginas do site novo saiam sem passar por eles.

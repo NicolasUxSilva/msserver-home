@@ -179,14 +179,17 @@ function msserver_sn_conferencias() {
 			: 'Este pacote foi gerado SEM o agente do Leadster (PUBLIC_LEADSTER=false). Publicado, o agente some das páginas do site novo.',
 	);
 
-	$suporte = function_exists( 'msserver_suporte_paginas' );
-	$itens[] = array(
+	$casca    = is_readable( MSSERVER_SN_DIR . '/suporte/shell.html' );
+	$separado = function_exists( 'msserver_suporte_paginas' );
+	$itens[]  = array(
 		'nivel'  => 'aviso',
-		'ok'     => $suporte,
+		'ok'     => $casca && ! $separado,
 		'titulo' => 'Suporte na identidade nova',
-		'texto'  => $suporte
-			? 'O plugin do suporte está ativo: as páginas de chamados seguem o visual do site novo.'
-			: 'As páginas de suporte continuam com o tema atual do WordPress. Para o visual novo, instale o plugin "MSSERVER — Suporte" (docs/SUPORTE.md).',
+		'texto'  => $separado
+			? 'O plugin separado "MSSERVER — Suporte na identidade do site" está ativo: ele muda o suporte para todos os visitantes, mesmo com o site original. Desative-o; este plugin já leva o suporte junto com a prévia, a publicação e a volta ao original.'
+			: ( $casca
+				? 'Incluído neste plugin: Obter suporte, Enviar chamado, Meus chamados e cada chamado saem com o visual do site novo na prévia e depois de publicar; o funcionamento (login, cadastro, envio e respostas) continua com o Awesome Support. Voltando ao original, o suporte volta ao tema atual.'
+				: 'Este pacote não tem a casca do suporte: as páginas de chamados continuam com o tema atual do WordPress. Gere o pacote de novo (npm run build:site-novo).' ),
 	);
 
 	return $itens;

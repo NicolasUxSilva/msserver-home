@@ -239,7 +239,7 @@ function msserver_sn_admin_pagina() {
 				<?php endforeach; ?>
 			</ul>
 			<h3>O que continua no WordPress</h3>
-			<p>Painel (<code>/wp-admin/</code>), login, Minha conta, suporte e chamados, Aplicativo de Gestão, landings antigas e de campanha, a API da loja (<code>/wp-json/</code>, usada pelo carrinho novo), os envios dos formulários, o sitemap do All in One SEO e as postagens publicadas depois que este pacote foi gerado (até o próximo pacote).</p>
+			<p>Painel (<code>/wp-admin/</code>), login, Minha conta, suporte e chamados (com o visual do site novo na prévia e depois de publicar), Aplicativo de Gestão, landings antigas e de campanha, a API da loja (<code>/wp-json/</code>, usada pelo carrinho novo), os envios dos formulários, o sitemap do All in One SEO e as postagens publicadas depois que este pacote foi gerado (até o próximo pacote).</p>
 		</div>
 
 		<div class="card" style="max-width:860px">

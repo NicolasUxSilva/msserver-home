@@ -1,5 +1,14 @@
 # Suporte (Awesome Support) na identidade do site novo
 
+> **Publicação pelo WordPress (30/11/2026).** O plugin de publicação `msserver-site-novo` já leva o
+> suporte na identidade nova, com o mesmo funcionamento descrito abaixo e junto com a prévia, a
+> publicação e a volta ao original (`docs/PLUGIN-PUBLICACAO.md`, seção 4a). Nesse caminho, o plugin
+> separado `msserver-suporte` **não** deve ser instalado (se estiver ativo, o `msserver-site-novo`
+> deixa o suporte com ele e o painel pede para desativá-lo). Diferença: a casca do `msserver-site-novo`
+> sai sem a medição e sem o aviso de cookies do site novo, porque o WordPress já imprime a medição
+> dele nessas páginas (GTM, Google Ads, Meta, Clarity, RD Station e Leadster) e nada pode contar em
+> dobro. O plugin separado continua sendo o caminho do roteamento por nginx (`docs/DEPLOY.md`).
+
 ## 1. Decisão
 
 O sistema de chamados continua sendo o **Awesome Support 6.1.5 no WordPress**. Ele cuida de:

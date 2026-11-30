@@ -64,7 +64,7 @@ const req = async (metodo, url, { cookie = '', corpo } = {}) => {
   const texto = metodo === 'HEAD' ? '' : await r.text();
   return { status: r.status, h: r.headers, texto, cookies: r.headers.getSetCookie() };
 };
-const origem = (r) => (r.h.get('x-msserver-origem') === 'site-novo' ? 'novo' : r.h.get('x-teste-origem') === 'wordpress' ? 'wp' : String(r.status));
+const origem = (r) => (r.h.get('x-msserver-origem') === 'site-novo' ? 'novo' : r.h.get('x-msserver-origem') === 'suporte' ? 'suporte' : r.h.get('x-teste-origem') === 'wordpress' ? 'wp' : String(r.status));
 const acao = (nome, cookie = 'teste_admin=1') => req('POST', '/wp-admin/admin-post.php', { cookie, corpo: `action=msserver_sn_${nome}&_wpnonce=nonce-msserver_sn_${nome}` });
 const estado = async () => JSON.parse(await readFile(opcoes, 'utf8')).msserver_site_novo;
 const cookieDe = (r) => (r.cookies.find((c) => c.startsWith('msserver_site_novo_previa=')) ?? '').split(';')[0];
@@ -78,6 +78,9 @@ try {
     const r = await req('GET', p);
     conferir(origem(r) === 'wp', `original, sem prévia: ${p} → WordPress`);
   }
+
+  const supOriginal = await req('GET', '/obter-suporte/');
+  conferir(origem(supOriginal) === 'wp' && supOriginal.texto.includes('Submit</button>') && !supOriginal.texto.includes('%%MS_'), 'original, sem prévia: suporte com o tema atual e o Awesome Support como está');
 
   // ——— 2. Prévia pelo painel ———
   const semPermissao = await acao('previa_entrar', '');
@@ -94,6 +97,25 @@ try {
   conferir(/no-store/.test(home.h.get('cache-control') ?? '') && /noindex/.test(home.h.get('x-robots-tag') ?? ''), 'prévia: sem cache e fora dos buscadores');
   conferir(home.texto.includes('<meta name="generator" content="Astro'), 'prévia: a home servida é a do build');
   conferir(origem(await req('GET', '/')) === 'wp', 'prévia: sem o cookie, o mesmo endereço continua no WordPress');
+
+  // Suporte na prévia: casca do site novo, conteúdo e nonces do Awesome Support, medição do WordPress uma vez.
+  const sup = await req('GET', '/obter-suporte/', { cookie: previa });
+  const t = sup.texto;
+  conferir(origem(sup) === 'suporte' && sup.status === 200, 'prévia: /obter-suporte/ com a identidade nova (continua no WordPress)');
+  conferir(t.includes('class="site-header') && t.includes('<h1 id="sup-title" class="cat-title">Obter suporte</h1>') && t.includes('data-sup-content'), 'suporte na prévia: cabeçalho, abertura e área de conteúdo do site novo');
+  conferir(t.includes('Entrar</button>') && t.includes('Criar cadastro') && t.includes('value="nonce-login"'), 'suporte na prévia: login do Awesome Support em português, com o nonce intacto');
+  conferir(!/%%MS_|msserver-wp-head|data-msserver-wp-footer/.test(t), 'suporte na prévia: nenhum marcador da casca sobrando');
+  conferir(!/hello-elementor|elementor-frontend|global-styles-css|ht_ctc_app_js/.test(t) && /awesome-support\/assets\/public\/css\/public\.css/.test(t) && /public-dist\.js/.test(t) && /jquery\.min\.js/.test(t), 'suporte na prévia: sem os arquivos do tema e de outros plugins; com os do Awesome Support e do WordPress');
+  conferir((t.match(/<!-- Google Tag Manager -->/g) ?? []).length === 1 && (t.match(/BEGIN LEADSTER SCRIPT/g) ?? []).length === 1, 'suporte na prévia: a medição e o Leadster do WordPress, uma vez cada');
+  conferir(!t.includes("gtag('consent'") && t.includes('<script type="application/json" data-consent-config>{"enabled":false'), 'suporte na prévia: sem a medição e o aviso de cookies do site novo (nada em dobro)');
+  conferir(t.includes('id="msserver-previa"') && /no-store/.test(sup.h.get('cache-control') ?? ''), 'suporte na prévia: faixa de prévia e sem cache');
+  const supEnviar = await req('GET', '/enviar-chamado/', { cookie: previa });
+  conferir(supEnviar.texto.includes('>Enviar chamado</h1>') && supEnviar.texto.includes('Assunto</label>') && supEnviar.texto.includes('value="nonce-chamado"') && supEnviar.texto.includes('Enviar</button>'), 'suporte na prévia: /enviar-chamado/ com o formulário do Awesome Support');
+  const supLista = await req('GET', '/meus-chamados/', { cookie: previa });
+  conferir(supLista.texto.includes('>Meus chamados</h1>') && supLista.texto.includes('id="wpas_ticketlist"') && !supLista.texto.includes('class="elementor"'), 'suporte na prévia: /meus-chamados/ com a lista (o shortcode, sem o layout do Elementor)');
+  const supChamado = await req('GET', '/ticket/servidor-nao-liga/', { cookie: previa });
+  conferir(origem(supChamado) === 'suporte' && supChamado.texto.includes('>Servidor não liga</h1>') && supChamado.texto.includes('Escreva uma resposta') && supChamado.texto.includes('value="nonce-resposta"'), 'suporte na prévia: um chamado, com histórico e resposta');
+  conferir(origem(await req('GET', '/obter-suporte/')) === 'wp', 'suporte: sem o cookie da prévia, continua com o tema atual');
 
   // ——— 3. Link de prévia ———
   const link = await req('GET', `/servidores/?msserver-previa=${e0.token}&utm_source=equipe`);
@@ -131,7 +153,9 @@ try {
     ['GET', '/servidores-fisicos/', 'novo'],
     ['GET', '/blog/', 'novo'],
     ['GET', '/minha-conta/', 'wp'],
-    ['GET', '/obter-suporte/', 'wp'],
+    ['GET', '/obter-suporte/', 'suporte'],
+    ['POST', '/obter-suporte/', 'suporte'],
+    ['GET', '/ticket/servidor-nao-liga/', 'suporte'],
     ['GET', '/aplicativo-ms-server/', 'wp'],
     ['GET', '/wp-json/wc/store/v1/cart', 'wp'],
     ['GET', '/sitemap.xml', 'wp'],
@@ -148,6 +172,8 @@ try {
   }
   const pubHome = await req('GET', '/');
   conferir(!pubHome.texto.includes('msserver-previa') && /public, max-age=300/.test(pubHome.h.get('cache-control') ?? ''), 'publicado: sem a faixa de prévia, com cache curto');
+  const supPub = await req('GET', '/meus-chamados/');
+  conferir(supPub.texto.includes('>Meus chamados</h1>') && !supPub.texto.includes('msserver-previa'), 'publicado: suporte com a identidade nova para todos, sem a faixa de prévia');
   const head = await req('HEAD', '/sobre/');
   conferir(Number(head.h.get('content-length')) > 1000, 'HEAD: cabeçalhos com o tamanho da página, sem corpo');
   conferir(/^application\/json/.test((await req('GET', '/busca.json')).h.get('content-type') ?? ''), '/busca.json com Content-Type JSON');
@@ -163,7 +189,7 @@ try {
 
   // ——— 5. Painel ———
   const painel = await req('GET', '/wp-admin/admin.php?page=msserver-site-novo');
-  for (const t of ['Site novo publicado', 'Voltar ao site original', 'Conferências antes de publicar', 'Pasta do plugin', 'Medição', 'Agente de atendimento do Leadster', 'Histórico', 'Site novo publicado', 'MSSERVER_SITE_NOVO_DESLIGADO']) {
+  for (const t of ['Site novo publicado', 'Voltar ao site original', 'Conferências antes de publicar', 'Pasta do plugin', 'Medição', 'Agente de atendimento do Leadster', 'Suporte na identidade nova', 'Histórico', 'Site novo publicado', 'MSSERVER_SITE_NOVO_DESLIGADO']) {
     conferir(painel.texto.includes(t), `painel: "${t}"`);
   }
   conferir(!/dashicons-dismiss/.test(painel.texto), 'painel: nenhuma conferência obrigatória com problema');
@@ -171,6 +197,7 @@ try {
   // ——— 6. Desligamento de emergência (wp-config) ———
   await writeFile(path.join(tmp, 'desligado.flag'), '1');
   conferir(origem(await req('GET', '/')) === 'wp', 'MSSERVER_SITE_NOVO_DESLIGADO: publicado, mas o WordPress responde');
+  conferir(origem(await req('GET', '/obter-suporte/')) === 'wp', 'MSSERVER_SITE_NOVO_DESLIGADO: o suporte volta ao tema atual');
   await rm(path.join(tmp, 'desligado.flag'));
   conferir(origem(await req('GET', '/')) === 'novo', 'sem a constante: o site novo volta');
 
@@ -180,9 +207,17 @@ try {
   conferir(reativado.modo === 'original' && reativado.token === e0.token && origem(await req('GET', '/')) === 'wp', 'reativar o plugin: volta ao site original, mantendo o link de prévia');
   await acao('publicar');
 
+  // Plugin separado do suporte ainda ativo: este não age nas páginas de suporte, e o painel avisa.
+  await writeFile(path.join(tmp, 'suporte-separado.flag'), '1');
+  conferir(origem(await req('GET', '/obter-suporte/')) === 'wp', 'plugin separado do suporte ativo: o módulo de suporte deste plugin fica de lado');
+  conferir((await req('GET', '/wp-admin/admin.php?page=msserver-site-novo')).texto.includes('Desative-o'), 'plugin separado do suporte ativo: o painel pede para desativá-lo');
+  await rm(path.join(tmp, 'suporte-separado.flag'));
+  conferir(origem(await req('GET', '/obter-suporte/')) === 'suporte', 'sem o plugin separado: o suporte volta à identidade nova');
+
   // ——— 7. Navegador: prévia com páginas, imagens, fontes e scripts do plugin ———
   await acao('original');
   conferir((await estado()).modo === 'original' && origem(await req('GET', '/')) === 'wp', '"Voltar ao site original": o WordPress volta na hora');
+  conferir(origem(await req('GET', '/obter-suporte/')) === 'wp' && (await req('GET', '/obter-suporte/')).texto.includes('Submit</button>'), '"Voltar ao site original": o suporte volta ao tema atual (e o Awesome Support ao texto original)');
   const { chromium } = await import(path.join(ROOT, 'node_modules/playwright/index.mjs'));
   const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -195,7 +230,7 @@ try {
   page.on('request', (r) => r.url() === 'https://cdn.leadster.com.br/neurolead/neurolead.min.js' && leadster.push(r.url()));
   page.on('response', (r) => r.url().startsWith(BASE) && r.status() >= 400 && erros.push(`${r.status()} ${r.url()}`));
   page.on('pageerror', (e) => erros.push(String(e)));
-  for (const p of ['/', '/servidor/servidor-dell-r740/', '/solucoes-cloud/', '/servidores-fisicos/', '/blog/']) {
+  for (const p of ['/', '/servidor/servidor-dell-r740/', '/solucoes-cloud/', '/servidores-fisicos/', '/blog/', '/obter-suporte/']) {
     await page.goto(BASE + p);
     await page.evaluate(async () => {
       for (let y = 0; y < document.documentElement.scrollHeight; y += 700) {

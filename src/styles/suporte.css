@@ -75,6 +75,11 @@
   box-shadow: var(--shadow-1);
 }
 
+/* Acima da faixa escura da abertura, como o cartão do conteúdo (no computador, os dois sobem sobre ela). */
+.sup-aside {
+  position: relative;
+}
+
 .sup-aside-card {
   display: grid;
   gap: 0.85rem;

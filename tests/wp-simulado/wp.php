@@ -20,9 +20,17 @@ $GLOBALS['wp_ativar'] = array();
 function add_action( $hook, $cb, $prio = 10 ) { $GLOBALS['wp_hooks'][ $hook ][ $prio ][] = $cb; return true; }
 function add_filter( $hook, $cb, $prio = 10 ) { return add_action( $hook, $cb, $prio ); }
 function do_action( $hook, ...$args ) {
+	$GLOBALS['wp_acoes'][ $hook ] = ( $GLOBALS['wp_acoes'][ $hook ] ?? 0 ) + 1;
 	if ( empty( $GLOBALS['wp_hooks'][ $hook ] ) ) return;
 	ksort( $GLOBALS['wp_hooks'][ $hook ] );
 	foreach ( $GLOBALS['wp_hooks'][ $hook ] as $cbs ) foreach ( $cbs as $cb ) call_user_func_array( $cb, $args );
+}
+function did_action( $hook ) { return $GLOBALS['wp_acoes'][ $hook ] ?? 0; }
+function apply_filters( $hook, $valor, ...$args ) {
+	if ( empty( $GLOBALS['wp_hooks'][ $hook ] ) ) return $valor;
+	ksort( $GLOBALS['wp_hooks'][ $hook ] );
+	foreach ( $GLOBALS['wp_hooks'][ $hook ] as $cbs ) foreach ( $cbs as $cb ) $valor = call_user_func_array( $cb, array_merge( array( $valor ), $args ) );
+	return $valor;
 }
 function register_activation_hook( $file, $cb ) { $GLOBALS['wp_ativar'][] = $cb; }
 function plugin_basename( $file ) { return 'msserver-site-novo/msserver-site-novo.php'; }
@@ -74,11 +82,103 @@ function add_menu_page() { return 'msserver-site-novo'; }
 
 /** WordPress "original": qualquer página que o plugin não atender. */
 function msserver_teste_wordpress() {
-	header( 'X-Teste-Origem: wordpress' );
 	header( 'Content-Type: text/html; charset=UTF-8' );
-	echo '<!doctype html><html lang="pt-BR"><head><title>WordPress original</title></head><body><h1>WordPress original</h1><p>' . esc_html( $_SERVER['REQUEST_METHOD'] . ' ' . $_SERVER['REQUEST_URI'] ) . '</p></body></html>';
+	msserver_teste_consulta();
+	do_action( 'wp_enqueue_scripts' );
+	$tema     = __DIR__ . '/tema.php';
+	$template = apply_filters( 'template_include', $tema );
+	if ( $template === $tema ) {
+		header( 'X-Teste-Origem: wordpress' );
+	}
+	include $template;
+}
+
+// ——— Páginas do suporte (Awesome Support) e o que o tema e os plugins enfileiram ———
+
+class WP_Post {
+	public $ID;
+	public $post_name;
+	public $post_title;
+	public $post_content;
+	public $post_type;
+	public function __construct( array $d ) { foreach ( $d as $k => $v ) $this->$k = $v; }
+}
+class WP_Dependencies {
+	public $queue = array();
+	public $registered = array();
+	public function enqueue( $handle, $src ) { $this->registered[ $handle ] = (object) array( 'src' => $src ); $this->queue[] = $handle; }
+	public function dequeue( $handle ) { $this->queue = array_values( array_diff( $this->queue, array( $handle ) ) ); }
+}
+$GLOBALS['wp_estilos'] = new WP_Dependencies();
+$GLOBALS['wp_scripts_fila'] = new WP_Dependencies();
+function wp_styles() { return $GLOBALS['wp_estilos']; }
+function wp_scripts() { return $GLOBALS['wp_scripts_fila']; }
+function __( $texto, $dominio = 'default' ) { return apply_filters( "gettext_{$dominio}", $texto, $texto, $dominio ); }
+
+/** Consulta da página: as três páginas do suporte, um chamado (/ticket/…/) ou outra página. */
+function msserver_teste_consulta() {
+	$caminho = parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH );
+	$GLOBALS['wp_objeto'] = null;
+	$GLOBALS['wp_tipo']   = '';
+	$paginas = array( 'obter-suporte' => '[supportlogin]', 'enviar-chamado' => '[ticket-submit]', 'meus-chamados' => '<div class="elementor">[tickets]</div>' );
+	if ( preg_match( '#^/([a-z-]+)/$#', $caminho, $m ) && isset( $paginas[ $m[1] ] ) ) {
+		$GLOBALS['wp_tipo']   = 'page';
+		$GLOBALS['wp_objeto'] = new WP_Post( array( 'ID' => 10, 'post_name' => $m[1], 'post_title' => ucfirst( str_replace( '-', ' ', $m[1] ) ), 'post_content' => $paginas[ $m[1] ], 'post_type' => 'page' ) );
+	} elseif ( preg_match( '#^/ticket/([a-z0-9-]+)/$#', $caminho, $m ) ) {
+		$GLOBALS['wp_tipo']   = 'ticket';
+		$GLOBALS['wp_objeto'] = new WP_Post( array( 'ID' => 77, 'post_name' => $m[1], 'post_title' => 'Servidor não liga', 'post_content' => 'O servidor não liga desde ontem.', 'post_type' => 'ticket' ) );
+	}
+	$GLOBALS['wp_laco'] = $GLOBALS['wp_objeto'] ? 1 : 0;
+	// Tema e plugins enfileiram os seus arquivos; o Awesome Support, os dele.
+	wp_styles()->enqueue( 'hello-elementor', '/wp-content/themes/hello-elementor/style.css' );
+	wp_styles()->enqueue( 'elementor-frontend', '/wp-content/plugins/elementor/assets/css/frontend.min.css' );
+	wp_styles()->enqueue( 'global-styles', '' );
+	wp_styles()->enqueue( 'wpas-plugin-styles', '/wp-content/plugins/awesome-support/assets/public/css/public.css' );
+	wp_scripts()->enqueue( 'ht_ctc_app_js', '/wp-content/plugins/click-to-chat-for-whatsapp/new/inc/assets/js/app.js' );
+	wp_scripts()->enqueue( 'wpas-plugin-script', '/wp-content/plugins/awesome-support/assets/public/js/public-dist.js' );
+	wp_scripts()->enqueue( 'jquery-core', '/wp-includes/js/jquery/jquery.min.js' );
+}
+function get_queried_object() { return $GLOBALS['wp_objeto']; }
+function is_page() { return 'page' === $GLOBALS['wp_tipo']; }
+function is_singular( $tipo = '' ) { return '' !== $GLOBALS['wp_tipo'] && ( '' === $tipo || $tipo === $GLOBALS['wp_tipo'] ); }
+function single_post_title( $prefixo = '', $exibir = true ) { return $GLOBALS['wp_objeto'] ? $GLOBALS['wp_objeto']->post_title : ''; }
+function have_posts() { return $GLOBALS['wp_laco'] > 0; }
+function the_post() { $GLOBALS['wp_laco']--; }
+function the_content() { echo '<div class="wpas-ticket-content"><p>' . esc_html( $GLOBALS['wp_objeto']->post_content ) . '</p><h3>' . esc_html( __( 'Write a reply', 'awesome-support' ) ) . '</h3><input type="hidden" name="client_reply" value="nonce-resposta"></div>'; }
+function get_post_meta( $id, $chave, $um = false ) { return ''; }
+function setup_postdata( $p ) { return true; }
+function wp_reset_postdata() {}
+function do_shortcode( $s ) {
+	return preg_replace_callback(
+		'/\[(ticket-submit|tickets|supportlogin)\]/',
+		function ( $m ) {
+			if ( 'ticket-submit' === $m[1] ) {
+				return '<form class="wpas-form" id="wpas-new-ticket" method="post"><label for="wpas_title">' . esc_html( __( 'Subject', 'awesome-support' ) ) . '</label><input id="wpas_title" name="wpas_title"><input type="hidden" name="wpas_nonce" value="nonce-chamado"><button type="submit">' . esc_html( __( 'Submit', 'awesome-support' ) ) . '</button></form>';
+			}
+			if ( 'tickets' === $m[1] ) {
+				return '<table class="wpas-table" id="wpas_ticketlist"><tr><td>' . esc_html( __( 'Status', 'awesome-support' ) ) . '</td></tr></table>';
+			}
+			return '<form class="wpas-form" id="wpas_form_login" method="post"><input type="hidden" name="_wpnonce" value="nonce-login"><button type="submit">' . esc_html( __( 'Log in', 'awesome-support' ) ) . '</button> <a href="#cadastro">' . esc_html( __( 'Register', 'awesome-support' ) ) . '</a></form>';
+		},
+		(string) $s
+	);
+}
+add_filter( 'the_content', 'do_shortcode', 11 );
+function wp_head() {
+	foreach ( wp_styles()->queue as $h ) echo "<link rel='stylesheet' id='" . esc_attr( $h ) . "-css' href='" . esc_url( wp_styles()->registered[ $h ]->src ) . "'>\n";
+	// Medição impressa direto pelo WordPress (como no site atual), fora da fila de arquivos.
+	echo "<!-- Google Tag Manager --><script>window.__medicaoWordPress=(window.__medicaoWordPress||0)+1;</script><!-- End Google Tag Manager -->\n";
+}
+function wp_footer() {
+	foreach ( wp_scripts()->queue as $h ) echo "<script id='" . esc_attr( $h ) . "-js' src='" . esc_url( wp_scripts()->registered[ $h ]->src ) . "'></script>\n";
+	echo '<!--BEGIN LEADSTER SCRIPT--><script type="text/javascript">(function (n,r,l,d) {try {var h=r.head||r.getElementsByTagName("head")[0],s=r.createElement("script");s.defer=true;s.setAttribute("type","text/javascript");s.setAttribute("src",l);n.neuroleadId=d;h.appendChild(s);} catch (e) {}})(window,document,"https://cdn.leadster.com.br/neurolead/neurolead.min.js", "I3pl9UvfHdBTdQx6dyiMZXYlX");</script><!--END LEADSTER SCRIPT-->' . "\n";
+	echo '<div class="ht-ctc ht-ctc-chat" id="ht-ctc-chat" style="display: none;  position: fixed; top: 350px; right: 15px;">WhatsApp</div>' . "\n";
 }
 
 function msserver_teste_carregar_plugin() {
 	require __DIR__ . '/wp-content/plugins/msserver-site-novo/msserver-site-novo.php';
+	// Plugin separado do suporte ativo (carrega depois deste, em ordem alfabética).
+	if ( is_file( __DIR__ . '/suporte-separado.flag' ) ) {
+		function msserver_suporte_paginas() { return array(); }
+	}
 }

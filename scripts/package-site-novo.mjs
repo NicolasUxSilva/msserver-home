@@ -18,7 +18,9 @@ const PREFIXO = `/wp-content/plugins/${SLUG}/site`;
 const BUILD = path.join(ROOT, 'dist-wp');
 const OUT_DIR = path.join(ROOT, 'dist-plugins');
 const OUT = path.join(OUT_DIR, SLUG);
-const rastreamento = process.env.PUBLIC_TRACKING === 'true';
+// Medição (GTM, Google Ads, Meta, Clarity e RD Station, depois do consentimento de cookies): no
+// pacote, a menos que PUBLIC_TRACKING=false. Este pacote é o que vai ao ar pelo WordPress.
+const rastreamento = process.env.PUBLIC_TRACKING !== 'false';
 // Agente do Leadster: no pacote, como no WordPress, a menos que PUBLIC_LEADSTER=false.
 const leadster = process.env.PUBLIC_LEADSTER !== 'false';
 
@@ -73,6 +75,30 @@ await writeFile(robots, textoRobots.replace('Disallow: /parciais/\n', `Disallow:
 await writeFile(path.join(OUT, 'site', '.htaccess'), '<FilesMatch "\\.(html|json|xml|txt)$">\n  Require all denied\n</FilesMatch>\n');
 await writeFile(path.join(OUT, 'site', 'index.php'), '<?php\n// Silêncio.\n');
 
+// 3a. Suporte (Awesome Support) na identidade nova: a casca gerada pelo build (/parciais/suporte/),
+//     lida pelo plugin no servidor (includes/suporte.php). Os arquivos dela já apontam para site/.
+//     Sai da casca: o SEO (o WordPress define o da página) e a medição do site novo, porque nas
+//     páginas de suporte o WordPress já imprime a dele (wp_head/wp_footer) e nada pode contar em dobro.
+let casca = await readFile(path.join(BUILD, 'parciais', 'suporte', 'index.html'), 'utf8');
+casca = casca
+  .replace(/<title>[\s\S]*?<\/title>/, '')
+  .replace(/<meta name="(?:description|robots|twitter:[^"]+)"[^>]*>/g, '')
+  .replace(/<meta property="(?:og|article):[^"]+"[^>]*>/g, '')
+  .replace(/<link rel="canonical"[^>]*>/g, '')
+  .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')
+  .replace(/<script>window\.dataLayer=window\.dataLayer\|\|\[\];function gtag\(\)[\s\S]*?<\/script>/, '')
+  .replace(/(<script type="application\/json" data-consent-config>\{"enabled":)true/, '$1false');
+for (const m of ['<meta name="msserver-wp-head">', '%%MS_TITULO%%', '%%MS_INTRO%%', '%%MS_CONTEUDO%%', '<script type="text/plain" data-msserver-wp-footer></script>', '<script type="application/json" data-consent-config>{"enabled":false']) {
+  if (!casca.includes(m)) throw new Error(`Casca do suporte: falta ${m}`);
+}
+if (/gtag\('consent'|["'(,\s]\/_astro\//.test(casca)) throw new Error('Casca do suporte: medição do site novo ou arquivos fora da pasta do plugin');
+await mkdir(path.join(OUT, 'suporte'), { recursive: true });
+await writeFile(path.join(OUT, 'suporte', 'shell.html'), casca);
+// Tradução do Awesome Support: a mesma do plugin separado (gerada por scripts/traducoes-suporte.mjs).
+await cp(path.join(ROOT, 'wordpress', 'msserver-suporte', 'includes', 'traducoes-awesome-support.php'), path.join(OUT, 'suporte', 'traducoes-awesome-support.php'));
+await writeFile(path.join(OUT, 'suporte', '.htaccess'), 'Require all denied\n');
+await writeFile(path.join(OUT, 'suporte', 'index.php'), '<?php\n// Silêncio.\n');
+
 const php = (s) => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 const linhas = [...rotas].sort(([a], [b]) => a.localeCompare(b)).map(([r, f]) => `\t${php(r)} => ${php(f)},`);
 await writeFile(
@@ -91,6 +117,7 @@ const build = {
   prefixo: PREFIXO,
   rastreamento,
   leadster,
+  suporte: true,
   dados: {
     catalogo: dia((await json('src/data/catalog.json')).fetchedAt),
     blog: dia((await json('src/data/blog.json')).fetchedAt),

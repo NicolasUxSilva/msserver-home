@@ -132,7 +132,7 @@ Em cada formulário:
 - [ ] Com falha (por exemplo, rede desligada), aparece o aviso com os dados mantidos e o WhatsApp como alternativa.
 - [ ] O link "Política de privacidade" está junto do formulário.
 
-## 6. Suporte (com o plugin `msserver-suporte`)
+## 6. Suporte (com o plugin `msserver-site-novo` na prévia, ou com o `msserver-suporte` no roteamento por nginx)
 
 - [ ] `/obter-suporte/` deslogado: cabeçalho e rodapé do site novo, formulário de login e de cadastro em português.
 - [ ] Cadastro de um usuário de teste: o e-mail de boas-vindas chega, se estiver configurado.
