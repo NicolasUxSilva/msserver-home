@@ -93,7 +93,7 @@ test.describe('404, privacidade, robots e sitemap', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
     await expect(page.locator('.pp-pending')).toContainText('Conteúdo em aprovação');
     await expect(page.locator('.pp-placeholder').first()).toHaveText('[Conteúdo jurídico pendente de aprovação]');
-    await expect(page.locator('.pp-table-wrap tbody tr')).toHaveCount(10);
+    await expect(page.locator('.pp-table-wrap tbody tr')).toHaveCount(11);
     // Nenhuma afirmação de conformidade enquanto o texto não for aprovado.
     expect(await page.locator('main').innerText()).not.toMatch(/em conformidade com a LGPD|cumpre a LGPD/i);
     // Link no rodapé de todas as páginas e junto dos formulários.

@@ -165,7 +165,7 @@ function msserver_sn_servir( string $arquivo, bool $previa, bool $so_cabecalho )
 function msserver_sn_com_barra_previa( string $html ): string {
 	$painel = esc_url( admin_url( 'admin.php?page=msserver-site-novo' ) );
 	$sair   = esc_url( add_query_arg( 'msserver-previa', 'sair', home_url( '/' ) ) );
-	$barra  = '<div id="msserver-previa" role="region" aria-label="Prévia do site novo" style="position:fixed;left:16px;bottom:16px;z-index:2147483000;max-width:calc(100% - 110px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 14px;border-radius:12px;background:#14122b;color:#fff;font:600 13px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 12px 30px -10px rgba(0,0,0,.55)">'
+	$barra  = '<div id="msserver-previa" data-barra-inferior role="region" aria-label="Prévia do site novo" style="position:fixed;left:16px;bottom:16px;z-index:2147483000;max-width:calc(100% - 110px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 14px;border-radius:12px;background:#14122b;color:#fff;font:600 13px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 12px 30px -10px rgba(0,0,0,.55)">'
 		. '<span style="display:inline-flex;align-items:center;gap:8px" title="Só quem ativou a prévia vê esta versão; o público continua vendo o site original."><span aria-hidden="true" style="width:9px;height:9px;border-radius:50%;background:#f98305"></span>Prévia do site novo</span>'
 		. '<span style="display:inline-flex;gap:12px"><a href="' . $painel . '" style="color:#ffb867;text-decoration:underline">Publicar ou voltar</a>'
 		. '<a href="' . $sair . '" style="color:#c9c6ff;text-decoration:underline">Sair da prévia</a></span></div>';

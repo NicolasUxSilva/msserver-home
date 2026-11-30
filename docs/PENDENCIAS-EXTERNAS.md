@@ -204,7 +204,10 @@ Os itens estão em ordem de prioridade. Cada um traz: **procedimento** · **depe
 - **Validação.** As decisões estão registradas neste documento e aplicadas.
 
 ### 25. Leadster
-- **Situação.** O WordPress tem um rótulo de conversão do Google Ads associado ao Leadster (`docs/TRACKING.md`). O widget do Leadster não está no site novo.
-- **Procedimento.** Decidir se o Leadster continua. Se continuar, instalar pelo GTM, na categoria de publicidade.
-- **Depende de.** Marketing.
-- **Validação.** A decisão está registrada.
+- **Situação.** Decidido em 30/11/2026: o agente do Leadster continua. O site novo instala o mesmo agente, com o mesmo código e a mesma conta do WordPress, em todas as páginas (`docs/PRESERVACAO.md`, "Agente de atendimento"). Como hoje, ele carrega sem depender do aviso de cookies e carrega o Google Analytics da própria Leadster.
+- **Procedimento.**
+  1. **Jurídico:** decidir se o agente pode continuar fora do aviso de cookies (`docs/PRIVACIDADE.md`, ponto 6).
+  2. **Marketing:** no GTM, contar a conversão do Leadster pelo evento `new_lead` (`docs/TRACKING.md`, seção 4).
+  3. **Painel do Leadster:** o agente aparece só no celular hoje. Para mostrá-lo também no computador, ajuste no painel; o site novo já está preparado para os dois.
+- **Depende de.** Jurídico e marketing.
+- **Validação.** Decisões registradas; com o rastreamento ligado, o evento `new_lead` aparece no modo de visualização do GTM numa conversa de teste combinada com o comercial.

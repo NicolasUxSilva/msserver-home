@@ -1,5 +1,7 @@
 import { track } from './analytics';
 import { QUOTE } from '../data/orcamento';
+import { overlaps } from './fab-guard';
+import { areaDoAgente, LEADSTER_MUDOU, recolherAgente } from './leadster';
 
 // Formulário de orçamento em 5 etapas. Reproduz o comportamento do widget de formulário do
 // Elementor Pro (validar a etapa ao avançar, voltar sem validar, enviar por POST para o
@@ -136,19 +138,22 @@ export function initQuoteForm(root: HTMLElement) {
 
   // O WhatsApp flutuante sai da frente enquanto cobriria os botões do formulário (ou enquanto a
   // pessoa digita numa tela de toque) e volta em seguida. O botão e o número continuam no bloco
-  // "Prefere falar com a equipe?".
+  // "Prefere falar com a equipe?". O agente do Leadster, no mesmo canto, faz o mesmo.
   const fab = document.querySelector<HTMLElement>('[data-wa-fab]');
   const successActions = root.querySelector<HTMLElement>('.success-actions');
   let typing = false;
-  const overlaps = (a: DOMRect, b: DOMRect) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
   const guardFab = () => {
-    if (!fab) return;
     const area = (form.hidden ? successActions : actions)?.getBoundingClientRect();
-    const tuck = typing || (!!area && area.height > 0 && overlaps(fab.getBoundingClientRect(), area));
-    fab.style.opacity = tuck ? '0' : '';
-    fab.style.transform = tuck ? 'translateY(14px) scale(0.92)' : '';
-    fab.style.pointerEvents = tuck ? 'none' : '';
-    fab.inert = tuck;
+    const covers = (box: DOMRect) => !!area && area.height > 0 && overlaps(box, area);
+    if (fab) {
+      const tuck = typing || covers(fab.getBoundingClientRect());
+      fab.style.opacity = tuck ? '0' : '';
+      fab.style.transform = tuck ? 'translateY(14px) scale(0.92)' : '';
+      fab.style.pointerEvents = tuck ? 'none' : '';
+      fab.inert = tuck;
+    }
+    const agente = areaDoAgente();
+    recolherAgente(!!agente && (typing || covers(agente)));
   };
   let fabFrame = 0;
   const scheduleGuard = () => {
@@ -157,6 +162,8 @@ export function initQuoteForm(root: HTMLElement) {
   };
   window.addEventListener('scroll', scheduleGuard, { passive: true });
   window.addEventListener('resize', scheduleGuard);
+  window.addEventListener(LEADSTER_MUDOU, scheduleGuard);
+  fab?.addEventListener('transitionend', (e) => e.propertyName === 'bottom' && scheduleGuard());
 
   // ——— Rascunho na sessão (nada é perdido se a página recarregar); some depois do envio ———
   let saveTimer = 0;

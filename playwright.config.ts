@@ -14,6 +14,8 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    // Sem o agente do Leadster de verdade nos testes (tests/e2e/leadster.spec.ts liga um simulado).
+    env: { PUBLIC_LEADSTER: 'false' },
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },

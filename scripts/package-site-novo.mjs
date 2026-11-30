@@ -19,13 +19,15 @@ const BUILD = path.join(ROOT, 'dist-wp');
 const OUT_DIR = path.join(ROOT, 'dist-plugins');
 const OUT = path.join(OUT_DIR, SLUG);
 const rastreamento = process.env.PUBLIC_TRACKING === 'true';
+// Agente do Leadster: no pacote, como no WordPress, a menos que PUBLIC_LEADSTER=false.
+const leadster = process.env.PUBLIC_LEADSTER !== 'false';
 
 // 1. Build com os arquivos na pasta do plugin.
 await rm(BUILD, { recursive: true, force: true });
 execFileSync(process.execPath, [path.join(ROOT, 'node_modules/astro/bin/astro.mjs'), 'build'], {
   cwd: ROOT,
   stdio: ['ignore', 'inherit', 'inherit'],
-  env: { ...process.env, ASSETS_PREFIX: PREFIXO, OUT_DIR: './dist-wp', PUBLIC_NOINDEX: 'false', PUBLIC_TRACKING: rastreamento ? 'true' : 'false' },
+  env: { ...process.env, ASSETS_PREFIX: PREFIXO, OUT_DIR: './dist-wp', PUBLIC_NOINDEX: 'false', PUBLIC_TRACKING: rastreamento ? 'true' : 'false', PUBLIC_LEADSTER: leadster ? 'true' : 'false' },
 });
 
 // 2. Páginas e arquivos (as mesmas regras de scripts/routes.mjs): página = pasta com index.html;
@@ -88,6 +90,7 @@ const build = {
   arquivos: rotas.size - paginas,
   prefixo: PREFIXO,
   rastreamento,
+  leadster,
   dados: {
     catalogo: dia((await json('src/data/catalog.json')).fetchedAt),
     blog: dia((await json('src/data/blog.json')).fetchedAt),
@@ -98,4 +101,4 @@ await writeFile(path.join(OUT, 'build.json'), JSON.stringify(build, null, 2) + '
 // 4. Zip.
 execFileSync('zip', ['-qr', `${SLUG}.zip`, SLUG], { cwd: OUT_DIR });
 const mb = ((await stat(`${OUT}.zip`)).size / 1024 / 1024).toFixed(1);
-console.log(`Plugin empacotado: dist-plugins/${SLUG}.zip (${mb} MB; ${paginas} páginas e ${build.arquivos} arquivos; medição ${rastreamento ? 'incluída' : 'desligada'}; commit ${build.commit})`);
+console.log(`Plugin empacotado: dist-plugins/${SLUG}.zip (${mb} MB; ${paginas} páginas e ${build.arquivos} arquivos; medição ${rastreamento ? 'incluída' : 'desligada'}; agente do Leadster ${leadster ? 'incluído' : 'desligado'}; commit ${build.commit})`);

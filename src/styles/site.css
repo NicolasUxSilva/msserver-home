@@ -204,3 +204,18 @@ a:focus-visible > .ext-arrow {
   --c-navy-900: #03183a;
   --c-navy-glow: rgb(46 110 210);
 }
+
+/* ——— Agente do Leadster (src/scripts/leadster.ts) ———
+   O CSS do agente é do Leadster; aqui só a convivência com o site. A conversa aberta não é tocada. */
+/* Logo acima das barras fixas no rodapé da tela (finalização, simulador Cloud, cookies, prévia). */
+.nld-chatbot > :is(.nld-avatar, .nld-avatar-medium, .nld-avatar-small) {
+  margin-bottom: var(--leadster-sobe, 0px) !important;
+}
+
+/* Fora da frente dos botões de que o WhatsApp também sai (src/scripts/fab-guard.ts) e do menu do
+   celular aberto; volta em seguida. */
+html:is(.leadster-recolhido, .menu-open) .nld-chatbot > :is(.nld-avatar, .nld-avatar-medium, .nld-avatar-small) {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

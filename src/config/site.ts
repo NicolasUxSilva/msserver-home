@@ -210,8 +210,26 @@ export const TRACKING = {
   googleAds: 'AW-715484072',
   metaPixel: '4553103271463659',
   clarity: 'hfpiyea4bu',
-  // Loader do RD Station (inclui o pop-up de conversão exibido no celular).
+  // Loader do RD Station. (O convite "Quer receber a Melhor Proposta…" do celular é do agente do
+  // Leadster, não do RD Station: veja LEADSTER.)
   rdStation: 'https://d335luupugsy2.cloudfront.net/js/loader-scripts/df434ab1-ef5b-48ad-8041-1e522789e947-loader.js',
+} as const;
+
+/**
+ * Agente de atendimento do Leadster ("Ana - Msserver"), instalado hoje em todas as páginas do
+ * WordPress: mesmo script e mesmo id da conta. Se o agente aparece, em que telas (hoje, só no
+ * celular), quando e o que pergunta é decidido no painel do Leadster. Como no WordPress, carrega em
+ * toda visita, sem depender do aviso de cookies; o script do Leadster mede o uso do agente no Google
+ * Analytics da própria Leadster e guarda um identificador no navegador, também como hoje
+ * (docs/PRIVACIDADE.md). O contato novo que ele avisa no dataLayer (evento new_lead) só chega às
+ * contas da MSSERVER pelo GTM, que depende de PUBLIC_TRACKING e do consentimento. Ligado por
+ * padrão; PUBLIC_LEADSTER=false tira o agente do build (os testes automáticos usam, para não carregar
+ * o agente de verdade nem gerar visitas no painel do Leadster).
+ */
+export const LEADSTER = {
+  enabled: import.meta.env?.PUBLIC_LEADSTER !== 'false',
+  id: 'I3pl9UvfHdBTdQx6dyiMZXYlX',
+  src: 'https://cdn.leadster.com.br/neurolead/neurolead.min.js',
 } as const;
 
 /**

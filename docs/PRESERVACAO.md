@@ -96,11 +96,44 @@ branco e enquadradas na mesma área (mesmo tratamento da landing de servidores f
 ## Rastreamento
 
 GTM `GTM-KTDRRP3`, Google Ads `AW-715484072`, Meta Pixel `4553103271463659`, Clarity
-`hfpiyea4bu` e loader do RD Station (que exibe o pop-up "Quer receber a Melhor Proposta…" no
-celular) são os mesmos da home. Só carregam com `PUBLIC_TRACKING=true` e, desde a etapa de conclusão,
-depois do consentimento de cookies (`docs/TRACKING.md`). Os eventos de conversão
+`hfpiyea4bu` e loader do RD Station são os mesmos da home. Só carregam com `PUBLIC_TRACKING=true` e,
+desde a etapa de conclusão, depois do consentimento de cookies (`docs/TRACKING.md`).
+
+> **Correção (30/11/2026).** O convite "Quer receber a Melhor Proposta para seu Servidor Ideal?" que
+> aparece no celular é do **agente do Leadster**, e não do RD Station: ele aparece com o RD Station
+> bloqueado, e o texto é o da configuração do agente no Leadster. Veja "Agente de atendimento
+> (Leadster)", abaixo. Os eventos de conversão
 do Google Ads (`gtag_report_conversion`) presentes no HTML do WordPress não estão ligados a nenhum
 elemento da home; se forem usados via GTM, continuam funcionando pelo container.
+
+## Agente de atendimento (Leadster, 30/11/2026)
+
+O WordPress tem, em todas as páginas, o agente de conversa do Leadster ("Ana - Msserver", no canto
+inferior direito). O site novo instala o mesmo agente, com o mesmo código e o mesmo id da conta
+(`I3pl9UvfHdBTdQx6dyiMZXYlX`, `src/config/site.ts` → `LEADSTER`, carregado por
+`src/scripts/leadster.ts`), em todas as páginas, inclusive as landings.
+
+- **O que continua no painel do Leadster:** se o agente aparece, em que telas, depois de quanto
+  tempo, o convite e as perguntas. Em 30/11/2026, conferido sem interagir com a conversa: o agente
+  aparece só no celular (no computador o Leadster não devolve agente para o site), cerca de 1 s
+  depois de abrir a página, à direita, com o convite "Quer receber a Melhor Proposta para seu
+  Servidor Ideal?" depois de 16 s. No site novo vale o mesmo, porque a decisão é do Leadster.
+- **Convivência com o site** (o canto é o mesmo do WhatsApp flutuante):
+  - com o agente na tela, o WhatsApp fica logo acima dele (no WordPress o WhatsApp também fica mais
+    alto que o agente);
+  - o agente sobe acima das barras fixas no rodapé da tela, para não cobrir os botões delas: barra
+    "Solicitar pelo WhatsApp" da finalização, barra "Resumo / Continuar" do simulador da landing
+    Cloud, aviso de cookies e faixa da prévia do plugin (atributo `data-barra-inferior`);
+  - nas áreas de que o WhatsApp já saía da frente (opções e botões do produto, total e botões do
+    carrinho, envio da finalização, botões do formulário de orçamento e digitação no celular), o
+    agente também sai enquanto as cobriria e volta em seguida;
+  - com o menu do celular aberto, o agente sai, como o WhatsApp;
+  - a conversa aberta nunca é escondida nem mexida.
+- **Privacidade:** como no WordPress, o agente carrega em toda visita, sem depender do aviso de
+  cookies, e o script do Leadster mede o uso do agente no Google Analytics da própria Leadster
+  (`docs/PRIVACIDADE.md`, ponto 6).
+- **Testes:** `tests/e2e/leadster.spec.ts`, com um agente simulado (nada chega ao Leadster). O
+  build dos testes sai sem o agente (`PUBLIC_LEADSTER=false`).
 
 ## Etapa 02 (refinamento visual e de interação)
 

@@ -106,6 +106,7 @@ O modo (publicado ou original), o link de prévia e o histórico ficam na opçã
 
 ## 7. Atenção antes de publicar
 
+- **Agente do Leadster ("Ana"):** vem no pacote, em todas as páginas, com o mesmo código e a mesma conta do WordPress. Na prévia ele aparece como no site atual (hoje, só no celular). Não converse com ele na prévia sem combinar com o comercial: um contato de teste chega ao Leadster como um contato real.
 - **Medição:** o pacote padrão sai **sem** as ferramentas de medição. Publicado assim, as páginas do site novo deixam de enviar dados ao GTM, Google Ads, Meta, Clarity e RD Station. As páginas que continuam no WordPress seguem como hoje. O painel avisa.
 - **Pagamento:** o WooCommerce ainda oferece pagamento online. O site novo não leva a ele, mas o checkout do WordPress continua acessível por fora. Recomendado: o plugin `msserver-orcamento` (`docs/SEGURANCA-WORDPRESS.md`).
 - **Postagens novas:** aparecem no WordPress na hora; no site novo, no próximo pacote. Até lá, o endereço da postagem nova abre pelo WordPress, com o tema atual.

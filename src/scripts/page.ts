@@ -2,8 +2,9 @@ import { track } from './analytics';
 import { initHeaderSearch } from './header-search';
 import { initCartBadge } from './cart-badge';
 import { initConsent } from './consent';
+import { initLeadster } from './leadster';
 
-/** Comportamentos gerais da página (mesma base das landings): header, menus, busca, carrinho, entradas e rastreamento. */
+/** Comportamentos gerais da página (mesma base das landings): header, menus, busca, carrinho, entradas, rastreamento e o agente do Leadster. */
 export function initPage() {
   initConsent();
   initHeader();
@@ -16,6 +17,7 @@ export function initPage() {
   initReveal();
   initTracking();
   initFloatingWhatsApp();
+  initLeadster();
 }
 
 const desktop = matchMedia('(min-width: 1180px)');

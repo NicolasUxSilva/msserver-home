@@ -169,6 +169,16 @@ function msserver_sn_conferencias() {
 			: 'Este pacote foi gerado SEM as ferramentas de medição. Publicado, as páginas do site novo não enviam dados ao GTM, Google Ads, Meta, Clarity e RD Station até um pacote com medição aprovada (docs/TRACKING.md).',
 	);
 
+	$leadster = ! empty( $build['leadster'] );
+	$itens[]  = array(
+		'nivel'  => 'aviso',
+		'ok'     => $leadster,
+		'titulo' => 'Agente de atendimento do Leadster ("Ana")',
+		'texto'  => $leadster
+			? 'Este pacote inclui o agente do Leadster, com o mesmo código e a mesma conta do site atual. Quando e em que telas ele aparece continua sendo decidido no painel do Leadster.'
+			: 'Este pacote foi gerado SEM o agente do Leadster (PUBLIC_LEADSTER=false). Publicado, o agente some das páginas do site novo.',
+	);
+
 	$suporte = function_exists( 'msserver_suporte_paginas' );
 	$itens[] = array(
 		'nivel'  => 'aviso',

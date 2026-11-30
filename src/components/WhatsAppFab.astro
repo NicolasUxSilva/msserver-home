@@ -18,7 +18,8 @@ import { whatsappUrl } from '../config/site';
   .wa-fab {
     position: fixed;
     right: clamp(1rem, 0.6rem + 1.5vw, 1.75rem);
-    bottom: calc(clamp(1rem, 0.6rem + 1.5vw, 1.75rem) + env(safe-area-inset-bottom));
+    /* Acima do agente do Leadster quando ele está no mesmo canto (src/scripts/leadster.ts). */
+    bottom: max(calc(clamp(1rem, 0.6rem + 1.5vw, 1.75rem) + env(safe-area-inset-bottom)), calc(var(--leadster-topo, 0px) + 0.75rem));
     z-index: 40;
     display: flex;
     align-items: center;
@@ -35,7 +36,8 @@ import { whatsappUrl } from '../config/site';
       opacity 0.35s var(--ease-out),
       transform 0.35s var(--ease-out),
       background-color var(--dur-1),
-      box-shadow var(--dur-2) var(--ease-out);
+      box-shadow var(--dur-2) var(--ease-out),
+      bottom 0.45s var(--ease-out);
   }
 
   .wa-fab-icon {

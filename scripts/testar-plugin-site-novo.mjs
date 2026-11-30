@@ -163,7 +163,7 @@ try {
 
   // ——— 5. Painel ———
   const painel = await req('GET', '/wp-admin/admin.php?page=msserver-site-novo');
-  for (const t of ['Site novo publicado', 'Voltar ao site original', 'Conferências antes de publicar', 'Pasta do plugin', 'Medição', 'Histórico', 'Site novo publicado', 'MSSERVER_SITE_NOVO_DESLIGADO']) {
+  for (const t of ['Site novo publicado', 'Voltar ao site original', 'Conferências antes de publicar', 'Pasta do plugin', 'Medição', 'Agente de atendimento do Leadster', 'Histórico', 'Site novo publicado', 'MSSERVER_SITE_NOVO_DESLIGADO']) {
     conferir(painel.texto.includes(t), `painel: "${t}"`);
   }
   conferir(!/dashicons-dismiss/.test(painel.texto), 'painel: nenhuma conferência obrigatória com problema');
@@ -190,6 +190,9 @@ try {
   const page = await ctx.newPage();
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   const erros = [];
+  // Agente do Leadster: o script é pedido (e bloqueado aqui; nada chega ao Leadster).
+  const leadster = [];
+  page.on('request', (r) => r.url() === 'https://cdn.leadster.com.br/neurolead/neurolead.min.js' && leadster.push(r.url()));
   page.on('response', (r) => r.url().startsWith(BASE) && r.status() >= 400 && erros.push(`${r.status()} ${r.url()}`));
   page.on('pageerror', (e) => erros.push(String(e)));
   for (const p of ['/', '/servidor/servidor-dell-r740/', '/solucoes-cloud/', '/servidores-fisicos/', '/blog/']) {
@@ -207,10 +210,13 @@ try {
       quebradas: [...document.images].filter((i) => i.offsetParent !== null && i.complete && i.naturalWidth === 0).length,
       imagens: [...document.images].filter((i) => i.complete && i.naturalWidth > 0).length,
       fontes: [...document.fonts].filter((f) => f.status === 'loaded').length,
-      faixa: !!document.getElementById('msserver-previa'),
+      faixa: !!document.querySelector('#msserver-previa[data-barra-inferior]'),
+      neuroleadId: window.neuroleadId ?? null,
       doPlugin: [...document.images].filter((i) => i.currentSrc.includes('/wp-content/plugins/msserver-site-novo/site/_astro/')).length,
     }));
     conferir(info.quebradas === 0 && info.imagens > 0 && info.doPlugin > 0 && info.fontes >= 2 && info.faixa, `navegador, prévia ${p}: ${info.imagens} imagens (do plugin: ${info.doPlugin}), ${info.fontes} fontes, faixa de prévia`);
+    conferir(info.neuroleadId === 'I3pl9UvfHdBTdQx6dyiMZXYlX' && leadster.length === 1, `navegador, prévia ${p}: agente do Leadster com o código do site atual (id da conta e o script pedido uma vez)`);
+    leadster.length = 0;
   }
   // Busca do cabeçalho: o índice /busca.json sai pelo plugin.
   await page.goto(BASE + '/');

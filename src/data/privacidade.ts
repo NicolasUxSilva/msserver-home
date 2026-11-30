@@ -44,6 +44,7 @@ export const TECHNOLOGIES = [
   { name: 'Meta Pixel', provider: 'Meta', purpose: 'Medir campanhas e públicos de anúncios no Facebook e no Instagram.', storage: 'Cookies da Meta', category: 'Publicidade' },
   { name: 'Microsoft Clarity', provider: 'Microsoft', purpose: 'Mapas de calor e gravações de navegação para análise de uso.', storage: 'Cookies do Clarity', category: 'Análise' },
   { name: 'RD Station', provider: 'RD Station', purpose: 'Automação de marketing e pop-up de conversão.', storage: 'Cookies do RD Station', category: 'Publicidade' },
+  { name: 'Agente de atendimento (Leadster)', provider: 'Leadster', purpose: 'Conversa de atendimento que recebe pedidos de proposta. O script do Leadster também mede o uso do agente no Google Analytics da própria Leadster.', storage: 'localStorage (neuroleadUser) e cookies do Google Analytics da Leadster', category: 'Atendimento (carrega em toda visita, como no WordPress; classificação pendente)' },
   { name: 'Vídeos do YouTube (blog, soluções e home)', provider: 'Google', purpose: 'Exibir vídeos incorporados.', storage: 'Cookies do YouTube ao reproduzir', category: 'Terceiros (ao reproduzir)' },
 ];
 

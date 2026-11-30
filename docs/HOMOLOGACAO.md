@@ -144,9 +144,20 @@ Em cada formulário:
 - [ ] **Desativar o plugin:** as páginas voltam ao tema atual sem perda de chamados.
 - [ ] Excluir o usuário e o chamado de teste no painel de homologação.
 
+## 6a. Agente do Leadster ("Ana")
+
+Sem conversar com o agente (uma conversa vira contato no Leadster), a não ser que o comercial combine um teste.
+
+- [ ] **Celular,** em `/sobre/`, na home, em `/servidores-fisicos/` e em `/solucoes-cloud/`: o agente aparece no canto inferior direito, como no site atual, e o WhatsApp fica logo acima dele, sem se sobreporem.
+- [ ] **Finalização** (com itens no carrinho): o agente fica acima da barra "Solicitar pelo WhatsApp", e o botão da barra fica livre.
+- [ ] **Simulador da landing Cloud:** o agente fica acima da barra "Resumo / Continuar".
+- [ ] **Produto e carrinho:** rolando, o agente sai da frente das opções e dos botões e volta depois.
+- [ ] **Menu do celular aberto:** o agente sai; ao fechar, volta.
+- [ ] **Computador:** se o painel do Leadster continuar mostrando o agente só no celular, ele não aparece; o WhatsApp fica no lugar de sempre.
+
 ## 7. Consentimento e medição (com `PUBLIC_TRACKING=true` só em homologação)
 
-- [ ] **Primeira visita:** aparece o aviso de cookies. Na aba de rede do navegador, nenhuma chamada para `googletagmanager`, `facebook`, `clarity` ou `cloudfront` antes da escolha.
+- [ ] **Primeira visita:** aparece o aviso de cookies. Na aba de rede do navegador, nenhuma chamada para `googletagmanager`, `facebook`, `clarity` ou `cloudfront` antes da escolha. Exceção, como no WordPress: o script do Leadster carrega o Google Analytics da própria Leadster (`gtag/js?id=G-43W2WYML5H`; `docs/PRIVACIDADE.md`, ponto 6).
 - [ ] **"Só os necessários":** o aviso fecha. Recarregando, continua sem nenhuma dessas chamadas.
 - [ ] **"Preferências de cookies"** (rodapé) reabre o painel com a escolha atual.
 - [ ] **Aceitar só "Análise":** carrega o GTM e o Clarity, e não carrega o Meta nem o RD.

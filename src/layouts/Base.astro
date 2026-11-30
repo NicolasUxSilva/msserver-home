@@ -4,7 +4,7 @@ import '../styles/site.css';
 import soraUrl from '@fontsource-variable/sora/files/sora-latin-wght-normal.woff2?url';
 import interUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import monoUrl from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
-import { SITE, TRACKING } from '../config/site';
+import { LEADSTER, SITE, TRACKING } from '../config/site';
 import CookieConsent from '../components/CookieConsent.astro';
 import homeSchema from '../data/schema.json';
 
@@ -88,6 +88,8 @@ const consentDefaults = `window.dataLayer=window.dataLayer||[];function gtag(){d
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <slot />
     <CookieConsent />
+    {/* Agente do Leadster: carregado por src/scripts/leadster.ts com o mesmo código do WordPress. */}
+    <script type="application/json" data-leadster-config set:html={JSON.stringify(LEADSTER)} />
     <script>
       import { initPage } from '../scripts/page';
       initPage();
