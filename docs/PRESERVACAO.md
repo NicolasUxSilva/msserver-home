@@ -108,7 +108,9 @@ Nada de conteúdo, link ou funcionalidade foi removido. Mudanças de apresentaç
 
 - **Cartões de produto e de post:** o cartão inteiro passou a ser clicável. O link da foto do
   produto/post virou parte do link do título (mesmo destino); o botão "Selecionar opções" e o
-  "Leia mais »" continuam como links próprios.
+  "Leia mais »" continuam como links próprios. *(21/12/2026: o índice "01"–"06" sobre a foto dos
+  produtos ficava acima do link esticado e engolia o clique, em qualquer navegador. Agora não
+  intercepta o clique; o teste confere o ponto do índice.)*
 - **Slider:** o contador "01 / 03" saiu de dentro do texto; a barra de controle (progresso,
   número e título de cada slide, pausa e setas) foi para dentro do banner.
 - **App:** o cartão "Conheça nosso app" voltou a ter fundo claro, para o qual a colagem

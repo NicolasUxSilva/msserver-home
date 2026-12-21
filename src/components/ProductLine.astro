@@ -503,12 +503,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
     transform: scaleX(0.92);
   }
 
-  /* Índice do item na aba: mesma linguagem numerada dos rótulos editoriais. */
+  /* Índice do item na aba: mesma linguagem numerada dos rótulos editoriais. Fica sobre a foto
+     (z-index 2), mas é só um rótulo: não intercepta o clique, que vai para o link esticado do título. */
   .card-index {
     position: absolute;
     top: 0.85rem;
     left: 0.9rem;
     z-index: 2;
+    pointer-events: none;
     font-family: var(--f-mono);
     font-size: 0.68rem;
     letter-spacing: 0.08em;

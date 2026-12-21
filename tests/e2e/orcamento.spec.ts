@@ -302,7 +302,24 @@ test.describe('orçamento: telas e acessibilidade', () => {
 
   test('acessibilidade (axe, WCAG 2.1 AA): início, erros e confirmação', async ({ page }) => {
     await mockEndpoint(page, (r) => r.fulfill(ok()));
-    const axe = async () => (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations.map((v) => `${v.id}: ${v.nodes.length} (${v.nodes[0]?.target})`);
+    // Antes de cada análise, a página assenta: rolagem parada e nenhuma entrada (data-reveal) em
+    // andamento. A confirmação muda a altura da página e o rodapé pode ainda estar esmaecendo; com o
+    // contraste parcial, o axe acusaria um problema que não existe na tela final.
+    const settle = () =>
+      expect
+        .poll(() =>
+          page.evaluate(async () => {
+            const y = scrollY;
+            await new Promise((r) => setTimeout(r, 100));
+            const fading = document.getAnimations().filter((a) => a.playState === 'running' && (a.effect as KeyframeEffect | null)?.target?.closest('[data-reveal]'));
+            return scrollY === y && fading.length === 0;
+          }),
+        )
+        .toBe(true);
+    const axe = async () => {
+      await settle();
+      return (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations.map((v) => `${v.id}: ${v.nodes.length} (${v.nodes[0]?.target})`);
+    };
     await page.goto('/orcamento/');
     expect(await axe()).toEqual([]);
     await next(page).click();

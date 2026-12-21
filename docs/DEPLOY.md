@@ -5,7 +5,7 @@ Este documento descreve como gerar uma versão do site, conferir e homologar. A 
 ## 1. Requisitos
 
 - **Node.js 22.23.4** ou superior (`engines` do `package.json`) e npm.
-- **Navegador para os testes:** Chromium do Playwright (`npx playwright install chromium`) ou um já instalado, com `PW_CHROMIUM=/caminho/do/chromium`.
+- **Navegador para os testes:** Chromium do Playwright (`npx playwright install chromium`) ou um já instalado, com `PW_CHROMIUM=/caminho/do/chromium`. O workflow diário usa o do Playwright, que roda sem janela no `chrome-headless-shell`. Um Chromium completo passado por `PW_CHROMIUM` pode dar resultado diferente: de 18/11 a 20/12/2026, três testes passavam assim e falhavam no workflow. Antes de dar a suíte por verde, rode-a também com o Chromium do Playwright.
 - **Acesso de leitura a `https://msserver.com.br`** (API pública do WooCommerce e REST API do WordPress), para sincronizar e validar os dados.
 
 ## 2. Variáveis de ambiente

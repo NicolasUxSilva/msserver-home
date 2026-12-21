@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4330;
 // Em ambientes com Chromium pré-instalado: PW_CHROMIUM=/opt/pw-browsers/chromium npm run test:e2e
+// O workflow diário usa o Chromium do próprio Playwright (chrome-headless-shell): confira também com ele
+// (npx playwright install chromium), porque um Chromium completo pode dar resultado diferente.
 const launchOptions = process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {};
 
 export default defineConfig({

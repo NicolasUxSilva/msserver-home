@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import original from '../fixtures/original-home.json' with { type: 'json' };
 import blog from '../../src/data/blog.json' with { type: 'json' };
+import homeProducts from '../../src/data/products.json' with { type: 'json' };
 
 // Postagens do blog: a home mostra sempre as três mais recentes (dado vivo, sincronizado do
 // WordPress). As da captura original (02/11/2026) saem da comparação; blog.spec.ts confere as atuais.
@@ -9,6 +10,11 @@ const POSTS = blog.posts as { slug: string; url: string; title: string; excerpt:
 const POST_URLS = new Set(POSTS.map((p) => p.url));
 const POST_TEXTS = new Set(POSTS.flatMap((p) => [p.title, p.excerpt]));
 const LATEST = POSTS.slice().sort((a, b) => b.date.localeCompare(a.date));
+
+// Produtos da linha "Nossa linha": as IDs e a ordem são as da home do WordPress (fixas em
+// scripts/sync-content.mjs); nome e endereço são dado vivo do WooCommerce, atualizado pela sincronização.
+const HOME_PRODUCTS = homeProducts.products as Record<string, { name: string; url: string }>;
+const FIRST_RACK = HOME_PRODUCTS[String(homeProducts.tabs.find((t) => t.id === 'rack')!.products[0])];
 
 // Nada sai para serviços externos durante os testes.
 test.beforeEach(async ({ page }) => {
@@ -340,12 +346,20 @@ test('cartões inteiros clicáveis levam ao mesmo destino do título', async ({ 
   await page.goto('/');
   const card = page.locator('#rack-tab .card').first();
   await card.scrollIntoViewIfNeeded();
+  // O índice "01" fica sobre a foto, mas não pode interceptar o clique: no ponto dele, quem recebe é o
+  // link do título. (Medido e conferido no mesmo instante, sem depender da animação de entrada.)
+  const hitOnIndex = () =>
+    card.locator('.card-index').evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('a')?.className ?? null;
+    });
+  await expect.poll(hitOnIndex).toBe('card-link');
   // Clique real do usuário sobre a foto (sem seletor): o link esticado do título recebe o clique.
   let box = (await card.locator('.card-photo').boundingBox())!;
   await page.mouse.click(box.x + 30, box.y + 30);
   // Página do produto reconstruída, no mesmo endereço do WordPress.
-  await expect(page).toHaveURL(/^http:\/\/localhost:\d+\/servidor\/servidor-hp-proliant-dl380-g7\/$/);
-  await expect(page.locator('h1')).toHaveText('Servidor HP Proliant DL380 G7');
+  await expect(page).toHaveURL(new URL(FIRST_RACK.url).pathname);
+  await expect(page.locator('h1')).toHaveText(FIRST_RACK.name);
   await page.goto('/');
   const post = page.locator('.post').first();
   await post.scrollIntoViewIfNeeded();
@@ -356,11 +370,34 @@ test('cartões inteiros clicáveis levam ao mesmo destino do título', async ({ 
   await expect(page.locator('h1')).toHaveText(LATEST[0].title);
 });
 
+// Imagem de 1 × 1 px que faz as vezes da miniatura do YouTube (nada sai para o YouTube nos testes).
+const THUMB = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+
 test('vídeo mostra a miniatura do próprio vídeo enquanto o player carrega', async ({ page }) => {
+  // A miniatura responde (cópia local) e o player fica carregando: o pedido do embed não é respondido.
+  // Assim o teste não depende de quando o navegador busca a imagem "lazy", que varia entre versões.
+  await page.route(/i\.ytimg\.com\/vi\//, (r) => r.fulfill({ contentType: 'image/png', body: THUMB }));
+  await page.route(/youtube\.com\/embed\//, () => {});
   await page.goto('/');
-  await expect(page.locator('[data-video] .poster, [data-video] iframe').first()).toHaveCount(1);
-  const html = await page.content();
-  expect(html).toContain('https://i.ytimg.com/vi/1MQYjMeyX6w/maxresdefault.jpg');
+  const frame = page.locator('[data-video]');
+  const poster = frame.locator('.poster');
+  await expect(poster).toHaveAttribute('src', 'https://i.ytimg.com/vi/1MQYjMeyX6w/maxresdefault.jpg');
+  await frame.scrollIntoViewIfNeeded();
+  await expect(frame.locator('iframe')).toHaveCount(1);
+  await expect(frame).not.toHaveClass(/is-loaded/);
+  await expect(poster).toBeVisible();
+  await expect.poll(() => poster.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+});
+
+test('vídeo: sem a miniatura do YouTube, a moldura não mostra ícone quebrado e mantém o link do vídeo', async ({ page }) => {
+  // O beforeEach bloqueia o YouTube (como um bloqueador de conteúdo faria): a miniatura falha e sai da página.
+  await page.goto('/');
+  const frame = page.locator('[data-video]');
+  await frame.scrollIntoViewIfNeeded();
+  await expect(frame.locator('.poster')).toHaveCount(0);
+  const fallback = frame.locator('[data-video-fallback]');
+  await expect(fallback).toHaveAttribute('href', 'https://www.youtube.com/watch?v=1MQYjMeyX6w&list=PLD5Luy6JY9pB9oSb0IRJZsyHrZEDxRqQW');
+  await expect(fallback).toHaveAccessibleName('Assistir ao vídeo no YouTube');
 });
 
 test.describe('desktop: linha de servidores', () => {
