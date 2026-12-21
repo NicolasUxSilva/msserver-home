@@ -1,4 +1,4 @@
-import { track } from './analytics';
+import { track, trackClickToChat } from './analytics';
 import { initHeaderSearch } from './header-search';
 import { initCartBadge } from './cart-badge';
 import { initConsent } from './consent';
@@ -247,6 +247,12 @@ function initTracking() {
     const el = (e.target as HTMLElement).closest<HTMLElement>('[data-track]');
     if (!el) return;
     track(el.dataset.track!, { location: el.dataset.trackLocation });
+    // WhatsApp flutuante das páginas que hoje têm o Click to Chat no WordPress: o evento que o GTM usa
+    // para a conversão de WhatsApp (src/scripts/analytics.ts, trackClickToChat).
+    if (el.hasAttribute('data-click-to-chat')) {
+      const numero = (el as HTMLAnchorElement).href.match(/wa\.me\/(\d+)/)?.[1];
+      if (numero) trackClickToChat(numero);
+    }
   });
 }
 

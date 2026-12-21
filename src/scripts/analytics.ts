@@ -22,6 +22,26 @@ export function track(event: string, params: Record<string, string | number | bo
   dl().push({ event, ...params });
 }
 
+/**
+ * Clique no WhatsApp flutuante, no mesmo formato do plugin Click to Chat do WordPress
+ * (click-to-chat-for-whatsapp 3.30.1, com as opções "ga" e "fb" ligadas). O contêiner GTM-KTDRRP3 usa o
+ * evento "Click to Chat" do dataLayer para a conversão de WhatsApp do Google Ads, o evento ClickWhatsapp
+ * do GA4 e o Lead da Meta; o Meta Pixel recebe ainda o evento personalizado "Click to Chat by HoliThemes".
+ * Sem este evento, essas conversões parariam de contar no site novo (docs/TRACKING.md, seção 4).
+ * Como no WordPress: título e endereço da página, nunca dados da pessoa.
+ */
+export function trackClickToChat(number: string) {
+  const title = document.title;
+  const url = location.href;
+  const category = 'Click to Chat for WhatsApp';
+  const action = `chat: ${number}`;
+  const label = `${title}, ${url}`;
+  if (typeof window.gtag === 'function') window.gtag('event', action, { event_category: category, event_label: label });
+  dl().push({ event: 'Click to Chat', type: 'chat', number, title, url, event_category: category, event_label: label, event_action: action });
+  const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
+  if (typeof fbq === 'function') fbq('trackCustom', 'Click to Chat by HoliThemes', { Category: category, return_type: 'chat', ID: number, Title: title, URL: url });
+}
+
 export type EcomItem = {
   /** Id do produto no WooCommerce (o do produto pai nas variações). */
   item_id: string;

@@ -162,6 +162,7 @@ Sem conversar com o agente (uma conversa vira contato no Leadster), a não ser q
 - [ ] **"Preferências de cookies"** (rodapé) reabre o painel com a escolha atual.
 - [ ] **Aceitar só "Análise":** carrega o GTM e o Clarity, e não carrega o Meta nem o RD.
 - [ ] **Com o GTM em modo de visualização:** os eventos `view_item`, `add_to_cart`, `view_cart`, `begin_checkout` e os cliques aparecem uma vez cada (`docs/TRACKING.md`).
+- [ ] **Conversão de WhatsApp (Google Ads):** com o GTM em modo de visualização, um clique no WhatsApp flutuante mostra o evento `Click to Chat` e as tags que o WordPress dispara hoje (conversão do Google Ads, `ClickWhatsapp` do GA4 e `Lead` da Meta), uma vez cada. Feche a conversa sem enviar mensagem (`docs/TRACKING.md`, seção 6).
 
 ## 8. SEO
 

@@ -139,3 +139,55 @@ test.describe('consentimento de cookies', () => {
     await expect.poll(() => new Set(requested.map((h) => (/googletagmanager/.test(h) ? 'google' : /facebook/.test(h) ? 'meta' : /clarity/.test(h) ? 'clarity' : /cloudfront/.test(h) ? 'rd' : h))).size).toBe(4);
   });
 });
+
+// O contêiner GTM-KTDRRP3 conta a conversão de WhatsApp do Google Ads (e o ClickWhatsapp do GA4 e o Lead
+// da Meta) com o evento "Click to Chat", que no WordPress sai do botão flutuante do plugin Click to Chat.
+// O site novo manda o mesmo evento, no mesmo formato, só do WhatsApp flutuante das páginas que hoje têm
+// esse plugin; os outros botões de WhatsApp continuam só com contact_whatsapp_click, como no WordPress.
+test.describe('WhatsApp flutuante: evento "Click to Chat" do WordPress', () => {
+  const NUMERO = '5511985991837';
+  const cliqueFlutuante = async (page: Page) => {
+    await page.locator('a.wa-fab[data-track-location="flutuante"]').dispatchEvent('click');
+  };
+
+  for (const caminho of ['/', '/sobre/', '/servidor/servidor-dell-poweredge-r740xd/', '/solucoes-cloud/']) {
+    test(`${caminho}: um "Click to Chat" por clique, no formato do plugin, e o Meta recebe o evento do plugin`, async ({ page }) => {
+      if (caminho.startsWith('/servidor/')) await mockStore(page);
+      const pushed = await recordLayer(page);
+      await page.addInitScript(() => {
+        const w = window as unknown as { fbq: (...a: unknown[]) => void; __fbq: unknown[][] };
+        w.__fbq = [];
+        w.fbq = (...a: unknown[]) => void w.__fbq.push(a);
+      });
+      expect((await page.goto(caminho))?.status()).toBe(200);
+      await cliqueFlutuante(page);
+      await expect.poll(() => of(pushed, 'Click to Chat').length).toBe(1);
+      const url = page.url();
+      const titulo = await page.title();
+      expect(of(pushed, 'Click to Chat')[0]).toEqual({
+        event: 'Click to Chat',
+        type: 'chat',
+        number: NUMERO,
+        title: titulo,
+        url,
+        event_category: 'Click to Chat for WhatsApp',
+        event_label: `${titulo}, ${url}`,
+        event_action: `chat: ${NUMERO}`,
+      });
+      expect(of(pushed, 'contact_whatsapp_click').map((e) => e.location)).toEqual(['flutuante']);
+      const fbq = await page.evaluate(() => (window as unknown as { __fbq: unknown[][] }).__fbq);
+      expect(fbq).toEqual([['trackCustom', 'Click to Chat by HoliThemes', { Category: 'Click to Chat for WhatsApp', return_type: 'chat', ID: NUMERO, Title: titulo, URL: url }]]);
+    });
+  }
+
+  test('outros botões de WhatsApp e o flutuante de Servidores Físicos não mandam "Click to Chat" (como no WordPress)', async ({ page }) => {
+    const pushed = await recordLayer(page);
+    await page.goto('/cases-de-sucesso/');
+    await page.locator('[data-track="contact_whatsapp_click"][data-track-location="cases-abertura"]').dispatchEvent('click');
+    await expect.poll(() => of(pushed, 'contact_whatsapp_click').length).toBe(1);
+    await page.goto('/servidores-fisicos/');
+    await cliqueFlutuante(page);
+    await expect.poll(() => of(pushed, 'contact_whatsapp_click').length).toBe(2);
+    expect(of(pushed, 'Click to Chat')).toEqual([]);
+  });
+});

@@ -105,7 +105,9 @@ Nenhum desses eventos é uma conversão confirmada: o envio pelo WhatsApp é fei
 
 ## 4. Mapeamento no GTM (a fazer pela MSSERVER)
 
-O contêiner `GTM-KTDRRP3` não é acessível daqui. Antes de ligar o rastreamento, um responsável pelo GTM deve:
+> **O que já funciona sem mexer no GTM.** O contêiner publicado hoje (seção 6) conta as conversões do Google Ads com os eventos "Click to Chat" (WhatsApp flutuante) e "Leadster-Novo-Lead" (Leadster). O site novo manda os dois, no mesmo formato do WordPress. Por isso, as mesmas conversões continuam contando, sem alteração no contêiner. O mapeamento abaixo serve para aproveitar os eventos novos do site (comércio e formulários).
+
+O painel do contêiner `GTM-KTDRRP3` não é acessível daqui; só a versão publicada, que todo visitante carrega (seção 6). Antes de ligar o rastreamento, um responsável pelo GTM deve:
 
 1. **GA4.** Criar ou conferir a tag de configuração do GA4 e uma tag de evento GA4 que use os eventos `view_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `begin_checkout` e `generate_lead`, com "Enviar dados de comércio eletrônico", origem `dataLayer`.
 2. **Google Ads, conversões.** O WordPress tem hoje três funções `gtag_report_conversion`, no HTML publicado, com estes rótulos da conta `AW-715484072`:
@@ -113,7 +115,7 @@ O contêiner `GTM-KTDRRP3` não é acessível daqui. Antes de ligar o rastreamen
    - `AW-715484072/KerECNflyo0DEKjXldUC`
    - `AW-715484072/zp8DCOuG0fMCEKjXldUC`
 
-   A associação mais provável, pelo lugar onde aparecem, é Orçamento, Leadster e WhatsApp, respectivamente. **Confirme no Google Ads** (Metas → Conversões) qual ação cada rótulo representa. Depois, crie no GTM:
+   Essas funções estão no HTML, mas nada no WordPress as chama (conferido em 21/12/2026: nem o HTML das páginas, nem os scripts do tema e dos plugins, nem o Click to Chat, que só chamaria com a opção "ads" ligada). As conversões que contam hoje vêm do GTM, com outros rótulos (seção 6). A associação mais provável dos três rótulos acima, pelo lugar onde aparecem, é Orçamento, Leadster e WhatsApp, respectivamente. **Confirme no Google Ads** (Metas → Conversões) qual ação cada rótulo representa. Depois, crie no GTM:
    - Conversão de **orçamento/lead**: acionador `generate_lead`, com valor `{{ecommerce.value}}` quando existir.
    - Conversão de **WhatsApp**: decidir se conta só o pedido de orçamento enviado (`generate_lead` com `method = whatsapp`, recomendado) ou também cada clique em `contact_whatsapp_click`. Contar os cliques infla as conversões.
    - **Leadster:** o agente do Leadster está no site novo desde 30/11/2026, com o mesmo código do WordPress (`src/scripts/leadster.ts`). Quando um contato termina a conversa, o script do Leadster avisa no `dataLayer` com o evento `new_lead` (a configuração do agente no painel do Leadster tem ainda os nomes `Leadster`/`Lead` para o Google e `Leadster-Novo-Lead` para a Meta). Para contar essa conversão no Google Ads, crie no GTM um acionador do evento `new_lead` com a tag de conversão do rótulo do Leadster. O script do Leadster também carrega o Google Analytics da própria Leadster, sem depender do consentimento (`docs/PRIVACIDADE.md`, ponto 6).
@@ -127,3 +129,18 @@ O contêiner `GTM-KTDRRP3` não é acessível daqui. Antes de ligar o rastreamen
 2. Percorra o fluxo **produto → carrinho → finalização**. Confira a sequência `view_item` → `add_to_cart` → `view_cart` → `begin_checkout`.
 3. **Não** envie pedido pelo WhatsApp nem formulário com dados reais. Para conferir `generate_lead`, use o ambiente de homologação com o WordPress de homologação, ou o teste automático (`tests/e2e/rastreamento.spec.ts`, `finalizacao.spec.ts`), que simula o servidor.
 4. No Google Ads, filtre as conversões de teste pelo modo de visualização, ou use um rótulo de teste.
+
+## 6. O que o contêiner `GTM-KTDRRP3` faz hoje
+
+Lido em 21/12/2026 na versão publicada (versão 8, `https://www.googletagmanager.com/gtm.js?id=GTM-KTDRRP3`, o mesmo arquivo que todo visitante carrega). O painel do GTM não foi acessado.
+
+| Quando | O que dispara | No site novo |
+| --- | --- | --- |
+| Toda página (`gtm.js`) | GA4 `G-DB1XW72S9T` (visualizações de página), vinculador de conversões, remarketing do Google Ads (`715484072`), Meta Pixel `301228099052294` (PageView, por modelo do GTM), o script do Leadster (tag HTML) e os ouvintes de cliques, rolagem, vídeo e erros | Igual, depois do consentimento de "Análise" (o GTM inteiro carrega nessa categoria; ver o aviso da seção 2) |
+| Evento `Click to Chat` | **Conversão do Google Ads** `z674COuki-UYEKjXldUC`, GA4 `ClickWhatsapp` e Meta `Lead` | **Igual.** No WordPress, quem manda é o plugin Click to Chat, no clique do WhatsApp flutuante. No site novo, o WhatsApp flutuante manda o mesmo evento, no mesmo formato (`trackClickToChat`, em `src/scripts/analytics.ts`). Isso vale nas páginas que hoje têm o plugin, inclusive Soluções Cloud, e não em Servidores Físicos, que não tem. Ele também manda o `gtag('event', 'chat: …')` e o `fbq('trackCustom', 'Click to Chat by HoliThemes')` do plugin. Os outros botões de WhatsApp continuam só com `contact_whatsapp_click`, como no WordPress. Teste: `tests/e2e/rastreamento.spec.ts`. |
+| Evento `Leadster-Novo-Lead` | **Conversão do Google Ads** `vzTKCK-Cje0YEKjXldUC`, GA4 `leadster_lead` e Meta `Lead` | **Igual:** quem manda é o script do Leadster, o mesmo nos dois sites |
+| Evento `form_submit` | **Conversão do Google Ads** `8DUBCLDyg-UYEKjXldUC`, GA4 `EnvioFormulario` e Meta `Lead` | **Não dispara hoje nem no site novo.** Nada no WordPress manda esse evento: nem as páginas, nem os 24 scripts de `/orcamento/`, nem o RD Station ou o Leadster. Contar os formulários (`generate_lead`) seria uma conversão nova, a decidir com quem cuida das campanhas (seção 4). |
+| Cliques em links do Facebook, Instagram, Waze e `mailto:` | GA4 `Click_Facebook`, `Click_Instagram`, `Click_Waze`, `click_email` | Iguais onde os links existem (rodapé) |
+| Clique em `#infochat_byline` (Leadster) | GA4 `Click_Chat` | Igual (o agente é o mesmo) |
+| Rolagem, vídeo do YouTube, erro de JavaScript, 1 minuto na home | GA4 `Scroll`, evento de vídeo, `js_error`, `timer_1min` | Iguais. Exceção possível: o vídeo da home só vira player no clique, e o ouvinte de vídeo do GTM pode não ver um player criado depois do carregamento. Confira no modo de visualização. |
+
