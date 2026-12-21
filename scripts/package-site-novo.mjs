@@ -4,8 +4,9 @@
 // dist-plugins/msserver-site-novo.zip, pronto para "Plugins > Adicionar novo > Enviar plugin".
 // Prévia, publicação e retorno ao site original ficam no painel do plugin (docs/PLUGIN-PUBLICACAO.md).
 //
-// Variáveis: PUBLIC_TRACKING=true inclui as ferramentas de medição (depois do consentimento); padrão
-// false. O pacote sai sempre indexável (PUBLIC_NOINDEX=false): só é visto por todos quando publicado.
+// Variáveis: a medição (depois do consentimento) e o agente do Leadster entram por padrão;
+// PUBLIC_TRACKING=false e PUBLIC_LEADSTER=false os tiram. O pacote sai sempre indexável
+// (PUBLIC_NOINDEX=false): só é visto por todos quando publicado.
 //
 // Uso: npm run build:site-novo   (rode antes npm run sync:all e npm run validate:data -- --online)
 import { execFileSync } from 'node:child_process';
