@@ -186,6 +186,7 @@ Os itens estão em ordem de prioridade. Cada um traz: **procedimento** · **depe
 - **Procedimento.** No GitHub, *Settings → Actions → General*, permitir "Allow GitHub Actions to create and approve pull requests". O workflow `.github/workflows/atualizacao-dados.yml` passa a abrir um PR por dia quando os dados mudam. A publicação continua manual.
 - **Depende de.** Administrador do repositório.
 - **Validação.** Uma execução manual (*Actions → Atualização dos dados → Run workflow*) termina verde.
+- **Situação em 21/12/2026.** Ainda pendente. Na execução manual 50843090288, os testes passaram e o passo do PR falhou com "GitHub Actions is not permitted to create or approve pull requests". Sem a opção, cada execução com dados novos envia a branch `dados/AAAA-MM-DD` e termina vermelha.
 
 ### 23. Branches antigas (P32)
 - **Procedimento.** Apagar as branches já integradas, se autorizado. Este projeto não apaga branches.

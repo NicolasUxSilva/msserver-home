@@ -19,6 +19,7 @@ O `atualizacao-dados.yml` falhou nas 32 execuções de 18/11 a 20/12/2026, sempr
 | Teste intermitente | `orcamento.spec.ts`, acessibilidade: falhou em 5 das 32 execuções (`color-contrast` em `.footer-eco-title`). O axe rodava com colunas do rodapé ainda esmaecendo. O teste agora espera a rolagem parar e as entradas terminarem. |
 | Encontrado, não corrigido | Em `/blog/`, o rótulo "Ler artigo →" dos cartões (`.bp-more`, com a classe `card-raise`) fica acima do link esticado e não leva ao artigo. É o mesmo tipo de defeito, fora da home. |
 | Verificação (dados de 21/12/2026) | Com o mesmo navegador do workflow (Chrome for Testing 156, `chrome-headless-shell`): `validate-data --online` OK (74 produtos, 70 postagens), `astro check` sem erros, `npm run build` OK (200 páginas), vitest 28 de 28 e E2E **405 passaram, 0 falharam, 19 pulados** (424 testes, com os 2 novos). A home também passa com o Chromium completo. Sem a correção do índice, o teste do cartão falha nos dois navegadores e nas duas telas. |
+| Execução manual no GitHub (21/12/2026, run 50843090288, nesta branch) | Sincronizar, conferir e **"Checar, gerar e testar" passaram** (E2E: 405 passaram, 19 pulados, 0 falharam). O passo do PR enviou a branch `dados/2026-12-21`, mas não abriu o PR: "GitHub Actions is not permitted to create or approve pull requests". É a pendência 22 de `docs/PENDENCIAS-EXTERNAS.md`, que depende do administrador do repositório. |
 
 ## 0. Integração das landings (18/11/2026)
 
